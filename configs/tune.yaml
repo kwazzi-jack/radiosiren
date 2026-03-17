@@ -1,0 +1,48 @@
+name: tune-omega
+
+data:
+  filename: MeerKAT_Galactic_Centre_1284MHz-StokesI.fits
+  sidelength: 2048
+  pixels_per_iter: 65536
+  weighted_selection: true
+  x0: 6000
+  y0: 5000
+
+model:
+  in_features: 2
+  out_features: 1
+  hidden_features: 256
+  number_hidden_layers: 3
+  use_bias: true
+  outermost_linear: true
+  first_omega_value: 20.0
+  hidden_omega_value: 10.0
+  omega_scaler: softplus
+  device_type: cuda
+  data_type: fp32
+
+training:
+  total_steps: 500
+  weights_lr: 1e-4
+  omegas_lr: 0.2
+  tune_omega_parameters: true
+  use_scheduler: false
+  compile_model: true
+  amp_dtype: bf16
+  early_stop: false
+
+tune:
+  strategy: grid
+  search:
+    model.hidden_features:
+      logspace: [32, 2048, 7]
+    model.number_hidden_layers:
+      range: [1, 11]
+
+slurm:
+  partition: GPU
+  constraint: A100
+  gpus_per_node: 1
+  cpus_per_task: 8
+  mem_gb: 32
+  timeout_min: 180

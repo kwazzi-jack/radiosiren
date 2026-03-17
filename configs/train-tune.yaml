@@ -1,0 +1,33 @@
+name: meerkat-omega-tune-train
+
+data:
+  filename: MeerKAT_Galactic_Centre_1284MHz-StokesI.fits
+  sidelength: 2048         # -1 = full image
+  pixels_per_iter: 65536   # -1 = all non-NaN pixels
+  weighted_selection: true
+  x0: 6000
+  y0: 5000
+
+model:
+  in_features: 2
+  out_features: 1
+  hidden_features: 256
+  number_hidden_layers: 3
+  use_bias: true
+  outermost_linear: false
+  first_omega_value: 20.0
+  hidden_omega_value: 10.0
+  omega_scaler: softplus
+  device_type: auto
+  data_type: fp32
+
+training:
+  total_steps: 1000
+  weights_lr: 1e-4
+  omegas_lr: 0.2
+  tune_omega_parameters: true
+  compile_model: true
+  amp_dtype: bf16
+  early_stop: false
+  early_stop_patience: 3
+  early_stop_tolerance: 1e-6
