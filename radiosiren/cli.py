@@ -108,7 +108,8 @@ def train_cmd(
 
         slurm = exp.slurm or SlurmConfig()
         job_id = submit_train(
-            config, output_dir, device, run_name, steps, slurm, local=use_slurm_local
+            config, output_dir, device, run_name, steps, slurm,
+            local=use_slurm_local, name=run_name or exp.name,
         )
         click.echo(f"Submitted {'local' if use_slurm_local else 'SLURM'} job {job_id}")
         return
@@ -182,7 +183,7 @@ def tune_cmd(config: Path, output_dir: Path, device: str | None, use_slurm: bool
         from radiosiren.slurm import submit_tune
 
         slurm = exp.slurm or SlurmConfig()
-        job_id = submit_tune(config, output_dir, device, slurm, local=use_slurm_local)
+        job_id = submit_tune(config, output_dir, device, slurm, local=use_slurm_local, name=exp.name)
         click.echo(f"Submitted {'local' if use_slurm_local else 'SLURM'} job {job_id}")
         return
 

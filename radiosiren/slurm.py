@@ -20,7 +20,7 @@ class SlurmConfig(BaseModel):
     setup: list[str] = Field(default_factory=list)
 
 
-def _get_executor(log_dir: Path, slurm: SlurmConfig, local: bool = False) -> Any:
+def _get_executor(log_dir: Path, slurm: SlurmConfig, local: bool = False, job_name: str = "radiosiren") -> Any:
     try:
         import submitit
     except ImportError:
@@ -37,6 +37,7 @@ def _get_executor(log_dir: Path, slurm: SlurmConfig, local: bool = False) -> Any
         return executor
 
     params: dict[str, Any] = {
+        "slurm_job_name": job_name,
         "timeout_min": slurm.timeout_min,
         "slurm_partition": slurm.partition,
         "gpus_per_node": slurm.gpus_per_node,
@@ -64,12 +65,13 @@ def submit_train(
     steps: int | None,
     slurm: SlurmConfig,
     local: bool = False,
+    name: str = "radiosiren-train",
 ) -> str:
     """Submit a train job to SLURM (or locally for testing). Returns the job ID."""
     log_dir = output_dir / (run_name or "slurm_train")
     log_dir.mkdir(parents=True, exist_ok=True)
 
-    executor = _get_executor(log_dir, slurm, local=local)
+    executor = _get_executor(log_dir, slurm, local=local, job_name=name)
     job = executor.submit(_run_train, config_path, output_dir, device, run_name, steps)
     return str(job.job_id)
 
@@ -80,12 +82,13 @@ def submit_tune(
     device: str | None,
     slurm: SlurmConfig,
     local: bool = False,
+    name: str = "radiosiren-tune",
 ) -> str:
     """Submit a tune job to SLURM (or locally for testing). Returns the job ID."""
     log_dir = output_dir / "slurm_tune"
     log_dir.mkdir(parents=True, exist_ok=True)
 
-    executor = _get_executor(log_dir, slurm, local=local)
+    executor = _get_executor(log_dir, slurm, local=local, job_name=name)
     job = executor.submit(_run_tune, config_path, output_dir, device)
     return str(job.job_id)
 

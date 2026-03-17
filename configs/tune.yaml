@@ -40,6 +40,7 @@ tune:
       range: [1, 11]
 
 slurm:
+  account: b37-rhodes-ratt-ag
   partition: GPU
   constraint: A100
   gpus_per_node: 1
