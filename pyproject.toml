@@ -1,0 +1,40 @@
+[project]
+name = "radiosiren"
+version = "0.1.0"
+description = "SIREN neural network architectures for radio astronomy"
+requires-python = ">=3.12"
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "astropy",
+    "Pillow",
+    "matplotlib",
+    "scienceplots",
+    "scikit-image",
+    "pydantic",
+    "tqdm",
+    "pyyaml",
+    "click",
+    "pandas",
+    "pyarrow",
+    "rich>=14.3.3",
+]
+
+[project.scripts]
+radiosiren = "radiosiren.cli:cli"
+
+[project.optional-dependencies]
+dev = [
+    "jupyter",
+    "ipykernel",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+slurm = [
+    "submitit>=1.5.4",
+]
